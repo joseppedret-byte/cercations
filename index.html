@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cercations per Sant Quirze · Prototip</title>
+<style>
+:root{--bg:#f3eee3;--card:#fffaf0;--ink:#1d3b30;--g:#1f5a45;--r:#a8232f;--gold:#c98a3a;--ok:#2e7d4f;--no:#b3402a;--line:#d8cfb8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14231d;--card:#1d3329;--ink:#eee8d8;--g:#4fa57f;--r:#e0707a;--gold:#e0a65a;--ok:#5cc58a;--no:#e98a72;--line:#33503f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14231d;--card:#1d3329;--ink:#eee8d8;--g:#4fa57f;--r:#e0707a;--gold:#e0a65a;--ok:#5cc58a;--no:#e98a72;--line:#33503f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+#app{max-width:440px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+h1{font-size:1.5rem;margin:.2em 0;color:var(--g);text-align:center}
+h2{font-size:1.15rem;margin:.2em 0;color:var(--g)}
+.sub{color:var(--r);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-align:center;text-transform:uppercase}
+.big{font-size:3.4rem;text-align:center;margin:6px 0}
+.bubble{background:var(--bg);border-left:5px solid var(--r);border-radius:10px;padding:10px 12px;margin:10px 0;font-style:italic}
+.btn{display:block;width:100%;padding:14px;margin:8px 0;border-radius:12px;border:2px solid var(--g);background:var(--card);color:var(--ink);font-size:1rem;font-weight:600;text-align:left;cursor:pointer}
+.btn.main{background:var(--g);color:#fff;text-align:center}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.btn.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 18%,var(--card))}
+.btn.sel{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 25%,var(--card))}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--g)}
+.meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--g);font-weight:600}
+.msg{min-height:1.4em;font-weight:600;margin:4px 0}
+.tip{font-size:.82rem;background:color-mix(in srgb,var(--gold) 22%,var(--card));border-radius:10px;padding:8px 10px;margin:8px 0}
+.small{font-size:.78rem;opacity:.8;text-align:center}
+.link{background:none;border:0;color:var(--g);text-decoration:underline;font-size:.85rem;cursor:pointer;display:block;margin:10px auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const svg=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;display:block;margin:auto" role="img">${b}</svg>`;
+const BINS=[["Groc","#e6b800","envasos"],["Blau","#2a6fb0","paper"],["Verd","#2e8b57","vidre"],["Marró","#8a5a2b","orgànica"],["Gris","#777","resta"]];
+const BIRDS={"Garsa":["#222","#222","#fff",""],"Puput":["#e0a070","#e0a070","#f0c8a0",'<path d="M54 18l-4-12 7 8 3-10 3 10 6-8-3 12z" fill="#e0a070" stroke="#222"/>'],"Pit-roig":["#8a6a4a","#8a6a4a","#e8742a",""],"Cuereta blanca":["#888","#f2f2f2","#fff",'<path d="M18 36L0 52l3 3 19-14z" fill="#888"/><ellipse cx="56" cy="33" rx="4" ry="3" fill="#111"/>']};
+const F=n=>{const [c,h,s,x]=BIRDS[n];return `<figure style="margin:0;text-align:center"><svg viewBox="0 0 80 60" width="78" role="img" aria-label="${n}"><path d="M18 36L2 46l18 1z" fill="${c}"/><ellipse cx="38" cy="38" rx="22" ry="13" fill="${c}"/><ellipse cx="42" cy="42" rx="12" ry="8" fill="${s}"/><circle cx="58" cy="26" r="9" fill="${h}"/><path d="M66 26l10 3-10 3z" fill="#d89a2b"/><circle cx="60" cy="24" r="1.6" fill="#111"/>${x}<path d="M34 50v8M44 50v8" stroke="#6b4a2b" stroke-width="2"/></svg><figcaption style="font-size:.8rem">${n}</figcaption></figure>`};
+const HAT='<svg viewBox="0 0 60 40" width="52" role="img" aria-label="barretina"><path d="M6 30C6 8 40 0 54 14 50 20 48 30 48 30z" fill="#a8232f"/><rect x="4" y="28" width="46" height="8" rx="2" fill="#222"/></svg>';
+const IM={
+birds:()=>`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-around">${Object.keys(BIRDS).map(F).join("")}</div>`,
+shapes:()=>svg(300,70,'<circle cx="35" cy="35" r="28" fill="#c98a3a"/><polygon points="100,62 135,8 170,62" fill="#1f7a55"/><rect x="190" y="10" width="50" height="50" fill="#a8232f"/><path d="M255 60C270 10 285 60 298 10" stroke="#2a6fb0" stroke-width="6" fill="none"/>')+'<p class="small">Cercle · triangle · quadrat · línia</p>',
+rv:()=>svg(200,70,'<circle cx="60" cy="35" r="28" fill="#c98a3a"/><ellipse cx="140" cy="35" rx="30" ry="18" fill="#2e8b57" transform="rotate(-20 140 35)"/>')+'<p class="small">Una cosa rodona i una cosa verda</p>',
+tio:()=>svg(200,90,'<rect x="40" y="35" width="120" height="38" rx="14" fill="#8a5a2b"/><rect x="95" y="35" width="22" height="38" fill="#a8232f" opacity=".85"/><rect x="125" y="35" width="22" height="38" fill="#a8232f" opacity=".85"/><circle cx="50" cy="54" r="30" fill="#e0b27a"/><path d="M26 40a24 22 0 0148 0z" fill="#a8232f"/><rect x="24" y="38" width="52" height="7" fill="#222"/><circle cx="41" cy="54" r="3.5" fill="#fff" stroke="#222"/><circle cx="59" cy="54" r="3.5" fill="#fff" stroke="#222"/><circle cx="50" cy="62" r="5" fill="#d0262e"/><path d="M42 72q8 6 16 0" stroke="#222" stroke-width="2" fill="none"/><path d="M70 73v14M140 73v14" stroke="#5b3a1b" stroke-width="6"/>')
+};
+const SONG="https://www.youtube.com/watch?v=dDIlYLgYLy4";
+const Y="Ja ho hem fet!";
+const P=[
+{t:"El tió perdut!",e:"🔍",s:"M’he perdut pel torrent! Ajudeu-me a trobar el camí.",
+ a:[{k:"ok",q:"Busqueu al vostre voltant un element natural de color verd i un de color marró.",c:"Ja els tenim!"}],
+ b:[{k:"q",g:1,q:"Quin d’aquests ocells té el pit de color taronja?",o:[F("Garsa"),F("Puput"),F("Pit-roig"),F("Cuereta blanca")],r:2}]},
+{t:"Orelles d’ocell",e:"🐦",s:"Fem 30 segons de silenci i escoltem el que ens envolta.",
+ a:[{k:"ok",im:"birds",q:"Feu 30 segons de silenci. Després, mireu els ocells i imiteu el cant o el moviment d’un d’ells.",c:"Ho hem fet!"}],
+ b:[{k:"ok",im:"birds",q:"Feu 30 segons de silenci i escolteu l’entorn. Quins d’aquests ocells heu vist o sentit?",c:"Ho hem fet!"},
+  {k:"q",q:"Quin ocell és negre amb la panxa blanca?",o:["Puput","Garsa","Pit-roig"],r:1},
+  {k:"q",q:"Quin ocell té una cresta de plomes al cap?",o:["Puput","Garsa","Cuereta blanca"],r:0},
+  {k:"q",q:"Quin ocell mou la cua amunt i avall?",o:["Pit-roig","Puput","Cuereta blanca"],r:2},
+  {k:"q",q:"Per què no hem de molestar els ocells?",o:["Perquè volen que els fem fotos","Perquè no tenen orelles","Perquè el parc és casa seva i els espantem"],r:2}]},
+{t:"El secret dels arbres",e:"🌳",s:"Els arbres m’han vist passar, però només ho sabreu si observeu bé.",
+ a:[{k:"ok",q:"Busqueu un arbre proper al camí. Trobeu una fulla gran i una de petita i digueu de quin color són.",c:"Ja les hem trobat!"}],
+ b:[{k:"q",q:"Quin arbre té les fulles fines i llargues, en forma d’agulla?",o:["Plàtan","Pi","Alzina"],r:1},
+  {k:"q",q:"Quin arbre té les fulles grans, en forma de mà oberta?",o:["Plàtan","Pi","Alzina"],r:0},
+  {k:"ok",q:"Ara inventeu una petita història sobre l’arbre que més us agradi i expliqueu-la a la família.",c:"Ja l’hem explicada!"}]},
+{t:"El tió aquàtic",e:"💧",s:"M’agrada molt l’aigua del torrent, però només s’ha de mirar de lluny.",
+ tip:"Atureu-vos en un punt segur del camí. No us apropeu a l’aigua.",
+ a:[{k:"ok",q:"Mireu l’aigua des del camí: es mou o està quieta? Dibuixeu-ne el moviment amb la mà.",c:"Ho hem fet!"}],
+ b:[{k:"q",q:"Per què són importants els torrents?",o:["Perquè porten aigua i hi viuen plantes i animals","Perquè només serveixen per fer soroll","Perquè hi podem aparcar els cotxes"],r:0},
+  {k:"q",q:"Què passa si hi llencem deixalles?",o:["Res, l’aigua se les emporta","Es fan malbé l’aigua i els animals que hi viuen","L’aigua es torna més neta"],r:1}]},
+{t:"Netegem el bosc",e:"♻️",s:"El meu bosc és ple de deixalles. Ajudeu-me a netejar-lo!",
+ a:[{k:"sort",q:"Quin contenidor és per a cada residu?",it:[["🧴",0],["🍌",3]]}],
+ b:[{k:"sort",q:"Arrossegueu cada residu al contenidor correcte.",it:[["🧴",0],["📰",1],["🍾",2],["🍌",3],["🪥",4]]},
+  {k:"ok",q:"Expliqueu a la família per què heu triat cada contenidor.",c:"Ja ho hem explicat!"}]},
+{t:"Mirall del bosc",e:"🦊",s:"Tinc fred! Ajudeu-me a fer exercici imitant els animals.",
+ tip:"Feu-ho en una zona plana i segura, lluny del torrent.",
+ a:[{k:"ok",q:"Imiteu un ocell, un conill i una tortuga amb moviments senzills. Es pot fer assegut.",c:Y}],
+ b:[{k:"ok",q:"Seguiu aquesta seqüència: 🐇 salteu com un conill, 🐦 volteu com un ocell, 🐢 camineu lent com una tortuga.",c:"Ja l’hem feta!"},
+  {k:"ok",q:"Ara inventeu un moviment d’animal nou i feu-lo tota la família junta.",c:"Ja l’hem fet!"}]},
+{t:"Trobar el mapa",e:"🗺️",s:"He perdut el mapa del parc. Em podeu ajudar a conèixer-lo?",
+ a:[{k:"ok",q:"Busqueu un banc, el llac o la zona de jocs del parc i assenyaleu-lo.",c:"Ja l’hem trobat!"}],
+ b:[{k:"q",q:"Quin d’aquests elements hi ha al Parc de Can Feliu?",o:["Una estació de tren","Una piscina olímpica","Un llac"],r:2},
+  {k:"q",q:"Quin torrent passa pel costat del parc?",o:["El torrent de la Betzuca","El riu Ebre","El riu Llobregat"],r:0},
+  {k:"ok",q:"Expliqueu a la família què és el que més us agrada del parc.",c:"Ja ho hem explicat!"}]},
+{t:"Ajudem el tió",e:"🎅",s:"M’agrada molt que em cuidin a casa. Ajudeu-me a recordar com es fa.",
+ a:[{k:"ord",q:"Toqueu les targetes en l’ordre correcte.",o:["🍲 Donar-li menjar","🛏️ Tapar-lo amb la manta","🪄 Picar-lo amb el bastó"]}],
+ b:[{k:"ord",q:"Toqueu els passos de la tradició en l’ordre correcte.",o:["🧢 Posar-li la barretina i dibuixar-li la cara","🍲 Donar-li menjar cada dia","🛏️ Tapar-lo amb una manta","🪄 Picar-lo amb el bastó cantant","🍬 Mirar sota la manta: torrons i regals!"]}]},
+{t:"Les paraules del tió",e:"🔤",s:"He perdut les meves paraules i no recordo com es diuen les meves coses.",
+ a:[{k:"q",q:"Amb què es tapa el tió perquè no passi fred?",o:["🛏️ Amb una manta","☂️ Amb un paraigua","🪑 Amb una cadira"],r:0}],
+ b:[{k:"match",q:"Uniu cada imatge amb la seva paraula: toqueu una imatge i després la paraula.",p:[[HAT,"Barretina"],["🛏️","Manta"],["🪄","Bastó"],["🍬","Torró"]]}]},
+{t:"Les formes del bosc",e:"🔺",s:"M’he fet un nus amb els meus dibuixos i he perdut les formes!",
+ tip:"Només es miren i s’assenyalen: no s’arrenca ni s’agafa res.",
+ a:[{k:"ok",im:"rv",q:"Trobeu una cosa rodona i una cosa verda al vostre voltant.",c:"Ja les hem trobades!"}],
+ b:[{k:"ok",im:"shapes",q:"Trobeu al vostre voltant 3 elements del parc que s’assemblin a les formes de les targetes (per exemple, una fulla ovalada, un tronc recte, una pedra rodona) i expliqueu on els heu vist.",c:"Ja els hem trobats!"}]},
+{t:"La cançó del tió",e:"🎶",s:"Estic trist! Vull que em canteu la meva cançó per animar-me.",l:SONG,
+ a:[{k:"ok",q:"Escolteu la cançó i piqueu de mans al ritme, amb l’ajuda de l’adult.",c:Y}],
+ b:[{k:"ok",q:"Seguiu un ritme de 3 o 4 gestos (picar de mans, de genolls, de peus) i repetiu-lo tota la família junta mentre canteu.",c:Y}]},
+{t:"Trobem el tió!",e:"🪵",
+ a:[{k:"ok",q:"Sóc un lloc fresquet, on el sol no em toca gaire. Tinc fulles per sobre i estic a prop del tronc. On m’has de buscar?",c:"Hem trobat el tió!"}],
+ b:[{k:"ok",q:"Quan el sol brilla molt fort, busca un lloc on descansar. No és dins d’una casa, però les branques em poden tapar. On has d’anar a mirar?",c:"Hem trobat el tió!"}]}
+];
+let lv=null,i=0,done=false;
+const head=()=>`<div class="sub">Una aventura de Nadal en família</div><h1>Cercations<br>per Sant Quirze</h1>`;
+function home(){
+ lv=null;i=0;
+ app.innerHTML=head()+`<div class="big">${IM.tio()}</div><div class="card"><h2>Ens ajudes a trobar el tió?</h2>
+ <p>Resoleu petites proves pel Parc de Can Feliu i el torrent de la Betzuca. No hi ha classificació ni cronòmetre: cada família va al seu ritme.</p>
+ <p class="small">Tria el nivell dels infants. Les 12 proves són les mateixes, adaptades a l’edat.</p>
+ <button class="btn" data-lv="a">👶 De 3 a 6 anys · 12 proves</button>
+ <button class="btn" data-lv="b">🧒 De 7 a 10 anys · 12 proves</button></div>
+ <div class="tip">📱 Consulteu el mòbil només quan el grup estigui aturat. Cada infant va sempre amb un adult.</div>
+ <a class="btn" href="https://loc.wiki/t/297822667?wa=share&amp;og=JzFsGY63NQ8" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">🗺️ Veure el recorregut al mapa (Wikiloc)</a><p class="small">Recorregut circular de 2,20 km · fàcil i pla</p>`;
+ app.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{lv=b.dataset.lv;i=0;step();});
+}
+function step(){
+ const p=P[i],S=p[lv];let n=0;done=false;
+ app.innerHTML=`<div class="meta"><span>Prova ${i+1} de ${P.length}</span><span>${p.e} ${p.t}</span></div>
+ <div class="bar"><i style="width:${i/P.length*100}%"></i></div>
+ <div class="card"><div class="big">${p.e}</div><h2>${p.t}</h2>${p.s?`<div class="bubble">🪵 ${p.s}</div>`:""}${p.tip?`<div class="tip">⚠️ ${p.tip}</div>`:""}<div id="st"></div><div class="msg" id="msg"></div></div>
+ <button class="btn main" id="next" disabled>${i+1<P.length?"Següent prova →":"Veure el final →"}</button>
+ <button class="link" id="home">Tornar a l’inici</button>`;
+ const msg=$("#msg"),next=$("#next");
+ const say=(t,c)=>{msg.style.color=c?"var(--ok)":"var(--no)";msg.textContent=t;};
+ const fin=t=>{if(n+1<S.length){say("Correcte! 🎉",1);setTimeout(()=>{n++;draw();},900);}
+  else{done=true;next.disabled=false;say(t+(i+1<P.length?" Seguiu el recorregut fins al punt següent del mapa.":""),1);}};
+ function draw(){
+  const d=S[n],box=$("#st");msg.textContent="";
+  const hd=(S.length>1?`<p class="small">Pas ${n+1} de ${S.length}</p>`:"")+(d.im?`<div style="margin:8px 0">${IM[d.im]()}</div>`:"")+`<p><b>${d.q}</b></p>`+(p.l?`<a class="btn" href="${p.l}" target="_blank" rel="noopener" style="text-decoration:none">▶ Escoltar la cançó (YouTube)</a>`:"");
+  if(d.k==="ok"){
+   box.innerHTML=hd+`<button class="btn main" id="go">${d.c}</button>`;
+   $("#go").onclick=e=>{e.target.disabled=true;fin("Molt bé! El tió està content. 🎉");};
+  }else if(d.k==="q"){
+   box.innerHTML=hd+`<div class="${d.g?"grid":""}">`+d.o.map((o,x)=>`<button class="btn" data-n="${x}">${o}</button>`).join("")+`</div>`;
+   box.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{
+    if(+b.dataset.n===d.r){b.classList.add("ok");box.querySelectorAll("[data-n]").forEach(x=>x.disabled=true);fin("Correcte! El tió us dona la pista per a la prova següent. 🎉");}
+    else{b.classList.add("no");b.disabled=true;say("Gairebé! Torneu-ho a provar.");}});
+  }else if(d.k==="ord"){
+   const idx=d.o.map((_,x)=>x),sh=[...idx.slice(1),idx[0]].reverse(),got=[];
+   box.innerHTML=hd+sh.map(x=>`<button class="btn" data-n="${x}">${d.o[x]}</button>`).join("");
+   box.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{
+    if(done||b.classList.contains("ok"))return;
+    if(+b.dataset.n===got.length){got.push(1);b.classList.add("ok");b.textContent=got.length+". "+b.textContent;
+     if(got.length===d.o.length)fin("Perfecte! Heu ordenat tots els passos. 🎉");else say("Bé!",1);}
+    else{b.classList.add("no");say("Aquest no toca ara. Proveu-ne un altre.");setTimeout(()=>b.classList.remove("no"),700);}});
+  }else if(d.k==="match"){
+   const R=d.p.map((_,x)=>x),sh=R.map((_,x)=>R[(x+2)%R.length]);let sel=null,m=0;
+   box.innerHTML=hd+`<div class="grid"><div>${R.map(x=>`<button class="btn" data-l="${x}" style="text-align:center;font-size:1.8rem">${d.p[x][0]}</button>`).join("")}</div><div>${sh.map(x=>`<button class="btn" data-r="${x}" style="text-align:center">${d.p[x][1]}</button>`).join("")}</div></div>`;
+   box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{box.querySelectorAll("[data-l]").forEach(z=>z.classList.remove("sel"));sel=+b.dataset.l;b.classList.add("sel");});
+   box.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+    if(sel===null){say("Toqueu primer una imatge.");return;}
+    const l=box.querySelector(`[data-l="${sel}"]`);
+    if(+b.dataset.r===sel){l.classList.remove("sel");l.classList.add("ok");l.disabled=b.disabled=true;b.classList.add("ok");sel=null;m++;
+     if(m===d.p.length)fin("Heu unit totes les paraules! 🎉");else say("Bé!",1);}
+    else{say("Gairebé! Proveu una altra paraula.");}});
+  }else if(d.k==="sort"){
+   let k2=0;
+   box.innerHTML=hd+`<div id="it" class="big" style="touch-action:none;cursor:grab;user-select:none"></div><p class="small">Arrossegueu el residu fins al contenidor (o toqueu el contenidor).</p><div id="bins">${BINS.map((b,k)=>`<div class="btn" data-k="${k}" style="border-color:${b[1]}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${b[1]};margin-right:8px"></span>${b[0]} (${b[2]})</div>`).join("")}</div>`;
+   const it=$("#it"),show=()=>{it.textContent=d.it[k2][0];it.style.transform="";};show();
+   const pick=k=>{if(k===d.it[k2][1]){k2++;if(k2===d.it.length){it.textContent="";$("#bins").innerHTML="";fin("Molt bé! Heu classificat tots els residus. 🎉");}else{say("Correcte! Ara el següent.",1);show();}}else say("Gairebé! Proveu un altre contenidor.");};
+   box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+   let sx=null,sy=0;
+   it.onpointerdown=e=>{it.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;};
+   it.onpointermove=e=>{if(sx!==null)it.style.transform=`translate(${e.clientX-sx}px,${e.clientY-sy}px)`;};
+   it.onpointerup=e=>{if(sx===null)return;sx=null;it.style.visibility="hidden";const t=document.elementFromPoint(e.clientX,e.clientY);it.style.visibility="";it.style.transform="";const b=t&&t.closest("[data-k]");if(b)pick(+b.dataset.k);};
+  }
+ }
+ draw();
+ next.onclick=()=>{if(!done)return;i++;i<P.length?step():fin2();};
+ $("#home").onclick=home;
+}
+function fin2(){
+ let hits=0;
+ app.innerHTML=`<div class="bar"><i style="width:100%"></i></div><div class="card"><div class="big">🎉</div>${IM.tio()}<h1>Heu trobat el tió!</h1>
+ <div class="bubble">Gràcies per cuidar el parc! Això és el que heu après: no llencem deixalles, respectem els animals i les plantes, i mirem el torrent de lluny.</div>
+ <button class="btn main" id="hit">Piqueu el tió de fusta amb suavitat 🪄</button><div class="msg" id="msg"></div>
+ <p class="small">Abans de marxar, recordeu deixar el parc net.</p></div>
+ <button class="btn" id="again">Tornar a començar</button>`;
+ const t=["Ai!","Més fort… però amb carinyo!","Cagaràs torrons?","El tió està molt content! 🍬"];
+ $("#hit").onclick=()=>{$("#msg").textContent=t[Math.min(hits++,t.length-1)];};
+ $("#again").onclick=home;
+}
+home();
+</script>
+</body>
+</html>
